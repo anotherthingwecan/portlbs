@@ -1,0 +1,19 @@
+name: Supabase 깨우기
+
+# Supabase 무료 플랜은 7일 동안 요청이 없으면 프로젝트를 멈춰서, 매일 한 번 읽기 요청을 보냄
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 작업 목록 한 줄 읽기
+        run: |
+          # 공개용 anon 키와 주소는 index.html에 있는 것을 그대로 씀
+          URL=$(grep -o "SB_URL='[^']*'" index.html | cut -d"'" -f2)
+          KEY=$(grep -o "SB_KEY='[^']*'" index.html | cut -d"'" -f2)
+          curl --fail -sS -m 30 "$URL/rest/v1/lbs_works?select=id&limit=1" -H "apikey: $KEY"
