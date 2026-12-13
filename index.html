@@ -371,12 +371,12 @@ button{font:inherit;color:inherit}
 <script>
 /* ============================================================================
    LBS 포트폴리오
-   - 데이터: Supabase (calltime-board 프로젝트의 lbs_site · lbs_works · 저장소 lbs)
+   - 데이터: Supabase (안성 에디트 통계와 같은 프로젝트의 lbs_site · lbs_works · 저장소 lbs)
    - 누구나 보기, 주인(lbs_owner 이메일로 로그인한 계정)만 쓰기. 막는 곳은 DB 규칙(RLS).
    - 편집: 사이트주소/#/edit 에서 로그인
    ========================================================================= */
-const SB_URL='https://uberxfakjhnrobujicxy.supabase.co';
-const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InViZXJ4ZmFramhucm9idWppY3h5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMxNzMyNTksImV4cCI6MjEwODc0OTI1OX0.5DRKTak8Ankuht8WYrWPID9CLn_WnQo7b8hCHhuwfoc';
+const SB_URL='https://qalihwbcnhslnwjehbhp.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFhbGlod2JjbmhzbG53amVoYmhwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE1NTAzMzYsImV4cCI6MjEwNzEyNjMzNn0.9yDi9fdVuDVuMMUzWIL3GOs3nR3DApnVs1LLyEL504E';
 const BUCKET='lbs';
 const sb = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SB_URL,SB_KEY) : null;
 
@@ -647,7 +647,7 @@ function viewLogin(){
     <a class="pill" href="${href('/works')}">작업 목록으로</a></div></main>`;
   return `${nav()}<main class="wrap"><form class="login" id="loginForm">
     <h1>편집하려면 로그인</h1>
-    <p>콜타임 보드 PD 계정과 같은 이메일·비밀번호예요.</p>
+    <p>Supabase Authentication에 만든 주인 계정의 이메일·비밀번호예요.</p>
     <div class="fld"><label for="lg_email">이메일</label><input id="lg_email" type="email" autocomplete="username" required></div>
     <div class="fld"><label for="lg_pw">비밀번호</label><input id="lg_pw" type="password" autocomplete="current-password" required></div>
     <button class="pill" type="submit" id="lg_btn">로그인</button>
