@@ -1,5 +1,5 @@
--- LBS 포트폴리오 · Supabase 스키마 (calltime-board 프로젝트에 이미 적용됨, 기록용)
--- 콜타임 보드 테이블과 섞이지 않게 lbs_ 접두어로 분리. 주인은 콜타임 보드 PD와 같은 Auth 계정.
+-- LBS 포트폴리오 · Supabase 스키마 (qalihwbcnhslnwjehbhp 프로젝트에 이미 적용됨, 기록용)
+-- 다른 앱 테이블과 섞이지 않게 lbs_ 접두어로 분리. 주인은 lbs_owner 이메일로 만든 Auth 계정.
 
 -- 주인 이메일 목록 (API로는 아무도 못 읽음). 바꾸려면 여기 이메일을 넣고 Auth에 사용자를 만들면 돼요.
 create table public.lbs_owner (email text primary key);

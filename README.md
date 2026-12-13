@@ -3,7 +3,7 @@
 스타일링, 공연 기획, 실사용 웹사이트, 로고까지 실제 작업물을 큐브 한 칸 한 칸으로 보여 주는 포트폴리오 사이트예요.
 
 ## 작업 올리기 · 고치기
-1. `사이트주소/#/edit` 로 들어가서 로그인 (콜타임 보드 PD 계정과 같은 이메일 · 비밀번호)
+1. `사이트주소/#/edit` 로 들어가서 로그인 (Supabase Authentication에 만든 주인 계정의 이메일 · 비밀번호)
 2. 위에 **편집 모드** 바가 생겨요
    - **+ 새 작업**: 작업명 · 클라이언트 · 날짜 · 분야 · 링크 · 설명 · 사진(여러 장)
    - **소개 편집**: 로고 이름, 헤더 한 줄 소개, ABOUT, 연락처, 분야 목록
@@ -17,7 +17,7 @@
 | 부분 | 쓰는 것 |
 |---|---|
 | 화면 | `index.html` 한 파일 (빌드 없음). 첫 방문 인트로 · 큐브 홈 · Work(Grid/Index) · 상세 · About |
-| 데이터 · 로그인 · 사진 | Supabase `calltime-board` 프로젝트 안의 `lbs_site` · `lbs_works` 테이블, `lbs` 저장소 (`supabase/schema.sql`) |
+| 데이터 · 로그인 · 사진 | Supabase `qalihwbcnhslnwjehbhp` 프로젝트(안성 에디트 통계와 같은 곳) 안의 `lbs_site` · `lbs_works` 테이블, `lbs` 저장소 (`supabase/schema.sql`) |
 | 배포 | GitHub → Vercel 자동 배포 |
 
 ## 누가 무엇을 할 수 있나요
