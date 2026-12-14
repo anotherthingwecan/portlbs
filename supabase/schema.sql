@@ -23,6 +23,8 @@ create table public.lbs_site (
   name text not null default 'LBS',
   tagline text not null default '',
   about text not null default '',
+  tagline_en text not null default '',
+  about_en text not null default '',
   email text not null default '',
   categories text[] not null default array['Styling','Show','Web','Logo'],
   updated_at timestamptz not null default now()
@@ -40,6 +42,9 @@ create table public.lbs_works (
   made_on date not null default date_trunc('month', now())::date,
   categories text[] not null default '{}',
   description text not null default '',
+  title_en text not null default '',        -- 영어 보기용. 비면 기본(한국어) 칸을 보여 줌
+  client_en text not null default '',
+  description_en text not null default '',
   link text not null default '',
   photos jsonb not null default '[]'::jsonb,
   cover int not null default 0,
