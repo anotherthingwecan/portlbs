@@ -8,6 +8,11 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="LBS">
 <meta property="og:description" content="Styling, shows, websites and logos. One maker for every side of the cube.">
+<meta property="og:url" content="https://portlbs.vercel.app/">
+<meta property="og:image" content="https://portlbs.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cg fill='%23000'%3E%3Crect x='1' y='1' width='8' height='8'/%3E%3Crect x='11' y='1' width='8' height='8'/%3E%3Crect x='21' y='1' width='8' height='8'/%3E%3Crect x='1' y='11' width='8' height='8'/%3E%3Crect x='11' y='11' width='8' height='8'/%3E%3Crect x='21' y='11' width='8' height='8'/%3E%3Crect x='1' y='21' width='8' height='8'/%3E%3Crect x='11' y='21' width='8' height='8'/%3E%3Crect x='21' y='21' width='8' height='8'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -322,6 +327,7 @@ button{font:inherit;color:inherit}
     <div class="fld"><label for="f_desc">작업 설명 (선택)</label>
       <textarea id="f_desc" placeholder="무엇을, 누구를 위해, 내가 맡은 역할. 해외 클라이언트가 보니까 영어로 쓰는 걸 추천해요."></textarea></div>
     <label class="check"><input type="checkbox" id="f_pub"> 공개 — 끄면 나만 보이는 초안이에요</label>
+    <label class="check"><input type="checkbox" id="f_feat"> 대표작 — 홈 Selected work에 보여요 (최대 4개)</label>
 
     <div class="fld"><span class="lb">사진</span></div>
     <div id="drop">
@@ -417,7 +423,7 @@ function normWork(r){
   return { id:r.id, title:r.title||'', client:r.client||'', made_on:r.made_on||'',
     categories:Array.isArray(r.categories)?r.categories:[], description:r.description||'', link:r.link||'',
     photos:(Array.isArray(r.photos)?r.photos:[]).filter(p=>p&&p.path),
-    cover:Number.isInteger(r.cover)?r.cover:0, published:r.published!==false };
+    cover:Number.isInteger(r.cover)?r.cover:0, published:r.published!==false, featured:r.featured===true };
 }
 const coverOf = w => w.photos[w.cover] || w.photos[0] || null;
 const visibleWorks = () => OWNER ? WORKS : WORKS.filter(w=>w.published);
@@ -534,7 +540,7 @@ function indexList(items){
    ========================================================================= */
 function viewHome(){
   const all=visibleWorks();
-  const sel=all.slice(0,4);
+  const feat=all.filter(w=>w.featured), sel=(feat.length?feat:all).slice(0,4); // 대표작으로 고른 것 먼저, 없으면 최신 4개
   return `${nav()}<main>
     <section class="hero wrap">
       <h1 class="h1">${tone(SITE.tagline||SITE.name||'LBS')}</h1>
@@ -964,7 +970,7 @@ function openEditor(id){
   const src=id?WORKS.find(w=>w.id===id):null;
   if(id&&!src){ toast('작업을 찾지 못했어요. 새로고침해 주세요.'); return; }
   draft=src?JSON.parse(JSON.stringify(src))
-    :{id:uuid(),title:'',client:'',made_on:thisMonth()+'-01',categories:[],description:'',link:'',photos:[],cover:0,published:true};
+    :{id:uuid(),title:'',client:'',made_on:thisMonth()+'-01',categories:[],description:'',link:'',photos:[],cover:0,published:true,featured:false};
   draft.isNew=!src; fresh=[]; removed=[];
   $('edTitle').textContent=src?'작업 편집':'새 작업';
   $('edDelete').style.display=src?'':'none';
@@ -973,7 +979,7 @@ function openEditor(id){
   $('f_date').value=String(draft.made_on||thisMonth()).slice(0,7);
   $('f_link').value=draft.link;
   $('f_desc').value=draft.description;
-  $('f_pub').checked=draft.published;
+  $('f_pub').checked=draft.published; $('f_feat').checked=!!draft.featured;
   paintCats(); paintPhotos();
   edEl.dataset.open='true'; document.body.style.overflow='hidden';
   setTimeout(()=>$('f_title').focus(),0);
@@ -1131,7 +1137,7 @@ $('edSave').onclick=async()=>{
     description:$('f_desc').value.trim(),
     link:$('f_link').value.trim(),
     photos, cover:Math.max(0,Math.min(draft.cover,photos.length-1)),
-    published:$('f_pub').checked,
+    published:$('f_pub').checked, featured:$('f_feat').checked,
     updated_at:new Date().toISOString()
   };
   setBusy(true,'저장 중…');
