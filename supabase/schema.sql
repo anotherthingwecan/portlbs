@@ -44,6 +44,7 @@ create table public.lbs_works (
   photos jsonb not null default '[]'::jsonb,
   cover int not null default 0,
   published boolean not null default true,
+  featured boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
