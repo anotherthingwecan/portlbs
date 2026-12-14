@@ -84,7 +84,10 @@ button{font:inherit;color:inherit}
 .links{display:flex;gap:28px;margin-left:clamp(32px,7vw,104px);font-size:15px}
 .links a{position:relative}
 .links a.on::after,.links a:hover::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:1px;background:currentColor}
-.nav .pill{margin-left:auto}
+.lang{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+.lang button{border:0;background:none;color:var(--muted);font:500 12px/1 var(--sans);padding:6px 10px;border-radius:999px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--chip);color:var(--fg)}
+.nav .pill{margin-left:12px}
 
 /* ---------- 홈 ---------- */
 .hero{display:grid;grid-template-columns:1fr auto;align-items:end;gap:32px;padding-top:clamp(56px,10vw,150px);padding-bottom:clamp(32px,4vw,52px)}
@@ -310,10 +313,16 @@ button{font:inherit;color:inherit}
       <button class="btn sm" id="edClose">닫기</button>
     </div>
     <div class="edGrid">
-      <div class="fld"><label for="f_title">작업명</label>
-        <input id="f_title" placeholder="예: Call Time Board"></div>
-      <div class="fld"><label for="f_client">클라이언트 (선택)</label>
+      <div class="fld"><label for="f_title">작업명 (한국어)</label>
+        <input id="f_title" placeholder="예: 콜타임 보드"></div>
+      <div class="fld"><label for="f_client">클라이언트 (한국어, 선택)</label>
         <input id="f_client" placeholder="예: 개인 작업 / 브랜드명 / 공연명"></div>
+    </div>
+    <div class="edGrid">
+      <div class="fld"><label for="f_title_en">작업명 (English)</label>
+        <input id="f_title_en" placeholder="예: Call Time Board"></div>
+      <div class="fld"><label for="f_client_en">클라이언트 (English, 선택)</label>
+        <input id="f_client_en" placeholder="예: Personal project"></div>
     </div>
     <div class="edGrid">
       <div class="fld"><label for="f_date">날짜</label>
@@ -324,8 +333,11 @@ button{font:inherit;color:inherit}
     </div>
     <div class="fld"><label for="f_link">링크 (선택)</label>
       <input id="f_link" type="url" placeholder="웹사이트 작업이면 실제 주소. 예: https://calltime-board.vercel.app"></div>
-    <div class="fld"><label for="f_desc">작업 설명 (선택)</label>
-      <textarea id="f_desc" placeholder="무엇을, 누구를 위해, 내가 맡은 역할. 해외 클라이언트가 보니까 영어로 쓰는 걸 추천해요."></textarea></div>
+    <div class="fld"><label for="f_desc">작업 설명 (한국어, 선택)</label>
+      <textarea id="f_desc" placeholder="무엇을, 누구를 위해, 내가 맡은 역할."></textarea></div>
+    <div class="fld"><label for="f_desc_en">작업 설명 (English, 선택)</label>
+      <textarea id="f_desc_en" placeholder="What it is, who it was for, and my role."></textarea>
+      <span class="hint">English 칸을 비워 두면 영어 보기에서도 한국어가 나와요.</span></div>
     <label class="check"><input type="checkbox" id="f_pub"> 공개 — 끄면 나만 보이는 초안이에요</label>
     <label class="check"><input type="checkbox" id="f_feat"> 대표작 — 홈 Selected work에 보여요 (최대 4개)</label>
 
@@ -357,12 +369,15 @@ button{font:inherit;color:inherit}
       <div class="fld"><label for="i_email">연락처 이메일</label><input id="i_email" type="email">
         <span class="hint">맨 위 안내 띠와 Let's talk 버튼(누르면 복사), About의 Contact에 들어가요.</span></div>
     </div>
-    <div class="fld"><label for="i_tagline">홈 큰 문장</label><input id="i_tagline">
+    <div class="fld"><label for="i_tagline">홈 큰 문장 (한국어)</label><input id="i_tagline"></div>
+    <div class="fld"><label for="i_tagline_en">홈 큰 문장 (English)</label><input id="i_tagline_en">
       <span class="hint">*별표*로 감싼 부분은 회색으로 보여요. 예: *Styling, shows,* websites and logos.</span></div>
     <div class="fld"><label for="i_cats">분야 목록</label><input id="i_cats" placeholder="Styling, Show, Web, Logo">
       <span class="hint">쉼표로 나눠요. WORK 필터와 작업 편집의 분야 버튼이 이걸로 바뀌어요.</span></div>
-    <div class="fld"><label for="i_about">ABOUT 본문</label>
-      <textarea id="i_about" style="min-height:190px" placeholder="빈 줄로 문단을 나눠요."></textarea>
+    <div class="fld"><label for="i_about">ABOUT 본문 (한국어)</label>
+      <textarea id="i_about" style="min-height:190px" placeholder="빈 줄로 문단을 나눠요."></textarea></div>
+    <div class="fld"><label for="i_about_en">ABOUT 본문 (English)</label>
+      <textarea id="i_about_en" style="min-height:190px" placeholder="Separate paragraphs with a blank line."></textarea>
       <span class="hint">첫 문단은 크게 보여요. *별표*로 감싼 부분은 회색이에요.</span></div>
     <div class="edFoot">
       <button class="btn" id="inCancel">취소</button>
@@ -412,21 +427,42 @@ const errMsg = e => (e && (e.message||e.error_description||e.error)) || String(e
 
 /* ---------- 상태 ---------- */
 const DEFAULT_CATS=['Styling','Show','Web','Logo'];
-const DEFAULT_SITE={name:'LBS',tagline:'',about:'',email:'',categories:DEFAULT_CATS};
+const DEFAULT_SITE={name:'LBS',tagline:'',tagline_en:'',about:'',about_en:'',email:'',categories:DEFAULT_CATS};
 let SITE={...DEFAULT_SITE};
 let WORKS=[];
 let LOAD='loading';          // loading | ready | error
 let OWNER=false, EMAIL='';
 let CURRENT=null;            // 상세 페이지 사진 (라이트박스용)
 
+/* ---------- 언어: 기본 칸은 한국어, _en 칸은 영어. 영어 칸이 비면 한국어를 그대로 보여 줌 ---------- */
+const lsGet = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
+let LANG = ['ko','en'].includes(lsGet('lbs:lang')) ? lsGet('lbs:lang') : ((navigator.language||'').toLowerCase().startsWith('ko')?'ko':'en');
+const KO={ 'Work':'작업','About':'소개','Let’s talk':'연락하기','Open for new projects — say hello':'새 프로젝트 받아요 — 연락 주세요',
+  'Fields':'분야','Works':'작업 수','Rows':'가로줄','Columns':'세로줄','Layers':'층','Pause':'멈춤','Play':'재생',
+  'Selected work':'대표 작업','All work':'전체 작업','All':'전체','Grid':'그리드','Index':'목록',
+  'Date':'날짜','Project':'프로젝트','Client':'클라이언트','Service':'분야','Visit':'방문하기','Previous':'이전','Next':'다음','Contact':'연락처',
+  'Loading…':'불러오는 중…',"Couldn't load the works. Please refresh the page.":'작업을 불러오지 못했어요. 새로고침해 주세요.',
+  'Nothing here yet.':'아직 없어요.','New work coming soon.':'새 작업을 준비 중이에요.','This work is not available.':'이 작업은 볼 수 없어요.',
+  'Copied ✓':'복사됨 ✓','Email copied':'이메일을 복사했어요','Email':'이메일',
+  row:'가로줄',column:'세로줄',layer:'층' };
+const t = s => (LANG==='ko' && KO[s]) || s;
+const cubeHint = unit => LANG==='ko'
+  ? `칸을 누르면 그 ${t(unit)}이 돌아요 · 끌면 회전 · 사진을 두 번 누르면 작업이 열려요`
+  : `Tap a square to turn its ${unit} · drag to spin · double-tap a photo to open the work`;
+const sx = k => LANG==='en' ? (SITE[k+'_en']||SITE[k]) : SITE[k];
+// shortcut: 사진 캡션은 한 언어만 저장, 캡션을 많이 쓰게 되면 caption_en 추가
+const locW = w => LANG==='en' ? Object.assign(Object.create(w),{title:w.title_en||w.title, client:w.client_en||w.client, description:w.description_en||w.description}) : w;
+function setLang(l){ LANG=l; try{ localStorage.setItem('lbs:lang',l); }catch(e){} render(); }
+
 function normWork(r){
   return { id:r.id, title:r.title||'', client:r.client||'', made_on:r.made_on||'',
+    title_en:r.title_en||'', client_en:r.client_en||'', description_en:r.description_en||'',
     categories:Array.isArray(r.categories)?r.categories:[], description:r.description||'', link:r.link||'',
     photos:(Array.isArray(r.photos)?r.photos:[]).filter(p=>p&&p.path),
     cover:Number.isInteger(r.cover)?r.cover:0, published:r.published!==false, featured:r.featured===true };
 }
 const coverOf = w => w.photos[w.cover] || w.photos[0] || null;
-const visibleWorks = () => OWNER ? WORKS : WORKS.filter(w=>w.published);
+const visibleWorks = () => (OWNER ? WORKS : WORKS.filter(w=>w.published)).map(locW);
 const siteCats = () => (Array.isArray(SITE.categories)&&SITE.categories.length) ? SITE.categories : DEFAULT_CATS;
 const inCat = (w,c) => w.categories.some(x=>catKey(x)===catKey(c));
 
@@ -442,6 +478,7 @@ async function load(){
     if(s.data){
       const d=s.data;
       SITE={ name:d.name||'LBS', tagline:d.tagline||'', about:d.about||'', email:d.email||'',
+        tagline_en:d.tagline_en||'', about_en:d.about_en||'',
         categories:Array.isArray(d.categories)&&d.categories.length?d.categories:DEFAULT_CATS };
     }
     WORKS=(w.data||[]).map(normWork);
@@ -484,32 +521,33 @@ function href(path,q){
    ========================================================================= */
 function bar(){
   if(!SITE.email || ssGet('lbs:bar')==='off') return '';
-  return `<div class="bar" id="bar"><button class="barLink" data-copy>Open for new projects — say hello <span aria-hidden="true">→</span></button>
+  return `<div class="bar" id="bar"><button class="barLink" data-copy>${t('Open for new projects — say hello')} <span aria-hidden="true">→</span></button>
     <button class="barX" id="barX" aria-label="Close">✕</button></div>`;
 }
 function nav(){
   const p=parseRoute().path;
-  const talk=SITE.email?`<button class="pill" data-copy aria-label="Copy email address">Let’s talk <span aria-hidden="true">↗</span></button>`:'';
+  const talk=SITE.email?`<button class="pill" data-copy aria-label="Copy email address">${t('Let’s talk')} <span aria-hidden="true">↗</span></button>`:'';
+  const lang=`<span class="lang" role="group" aria-label="Language">${['ko','en'].map(l=>`<button data-lang="${l}" aria-pressed="${LANG===l}">${l==='ko'?'한국어':'EN'}</button>`).join('')}</span>`;
   return `${bar()}<header class="nav wrap">
     <a class="brand" href="#/" aria-label="Home">${esc(SITE.name||'LBS')}</a>
     <nav class="links" aria-label="Main">
-      <a href="${href('/works')}" class="${p.startsWith('/works')?'on':''}">Work</a>
-      <a href="#/about" class="${p==='/about'?'on':''}">About</a>
-    </nav>${talk}</header>`;
+      <a href="${href('/works')}" class="${p.startsWith('/works')?'on':''}">${t('Work')}</a>
+      <a href="#/about" class="${p==='/about'?'on':''}">${t('About')}</a>
+    </nav>${lang}${talk}</header>`;
 }
 function footer(){
   const n=esc(SITE.name||'LBS');
   return `<footer class="foot wrap">
     <div class="footTop">
-      <nav aria-label="Footer"><a href="${href('/works')}">Work</a><a href="#/about">About</a></nav>
+      <nav aria-label="Footer"><a href="${href('/works')}">${t('Work')}</a><a href="#/about">${t('About')}</a></nav>
     </div>
     <div class="footMark" aria-hidden="true">${n}</div>
     <div class="footBot"><span>© ${new Date().getFullYear()} ${n}</span><span>${esc(siteCats().join(' · '))}</span></div>
   </footer>`;
 }
 function stateNote(){
-  if(LOAD==='loading') return `<div class="emptyState">Loading…</div>`;
-  if(LOAD==='error') return `<div class="emptyState">Couldn't load the works. Please refresh the page.</div>`;
+  if(LOAD==='loading') return `<div class="emptyState">${t('Loading…')}</div>`;
+  if(LOAD==='error') return `<div class="emptyState">${t("Couldn't load the works. Please refresh the page.")}</div>`;
   return '';
 }
 function editBtn(w){ return OWNER ? `<button class="cardEdit" data-edit="${esc(w.id)}">편집</button>` : ''; }
@@ -529,7 +567,7 @@ function grid(items){
   }).join('')}</div>`;
 }
 function indexList(items){
-  return `<div class="index"><div class="ixHead"><span>Date</span><span>Project</span><span>Client</span><span>Service</span><span></span></div>
+  return `<div class="index"><div class="ixHead"><span>${t('Date')}</span><span>${t('Project')}</span><span>${t('Client')}</span><span>${t('Service')}</span><span></span></div>
     ${items.map(w=>`<a class="ixRow" href="${href('/works/'+w.id)}">
       <span>${esc(ym(w.made_on))}</span><b>${esc(w.title||'Untitled')}${draftTag(w)}</b>
       <span>${esc(w.client)}</span><span>${esc(w.categories.join(', '))}</span><span class="arr" aria-hidden="true">↗</span></a>`).join('')}</div>`;
@@ -543,10 +581,10 @@ function viewHome(){
   const feat=all.filter(w=>w.featured), sel=(feat.length?feat:all).slice(0,4); // 대표작으로 고른 것 먼저, 없으면 최신 4개
   return `${nav()}<main>
     <section class="hero wrap">
-      <h1 class="h1">${tone(SITE.tagline||SITE.name||'LBS')}</h1>
+      <h1 class="h1">${tone(sx('tagline')||SITE.name||'LBS')}</h1>
       <dl class="facts">
-        <div><dt>Fields</dt><dd>${esc(siteCats().join(' · '))}</dd></div>
-        <div><dt>Works</dt><dd>${LOAD==='ready'?all.length:'—'}</dd></div>
+        <div><dt>${t('Fields')}</dt><dd>${esc(siteCats().join(' · '))}</dd></div>
+        <div><dt>${t('Works')}</dt><dd>${LOAD==='ready'?all.length:'—'}</dd></div>
       </dl>
     </section>
     <section class="wrap">
@@ -554,17 +592,17 @@ function viewHome(){
         <div class="scene" id="scene"><div class="cube" id="cube"></div></div>
         <div class="stageBar">
           <span class="chips" role="group" aria-label="Turn direction">
-            <button data-ax="y" aria-pressed="true">Rows</button>
-            <button data-ax="x" aria-pressed="false">Columns</button>
-            <button data-ax="z" aria-pressed="false">Layers</button>
+            <button data-ax="y" aria-pressed="true">${t('Rows')}</button>
+            <button data-ax="x" aria-pressed="false">${t('Columns')}</button>
+            <button data-ax="z" aria-pressed="false">${t('Layers')}</button>
           </span>
-          <button class="stageBtn" id="cubeAutoBtn">Pause</button>
-          <span class="stageHint" id="cubeHint">Tap a square to turn its row · drag to spin · double-tap a photo to open the work</span>
+          <button class="stageBtn" id="cubeAutoBtn">${t('Pause')}</button>
+          <span class="stageHint" id="cubeHint">${cubeHint('row')}</span>
         </div>
       </div>
     </section>
     ${sel.length?`<section class="wrap sec">
-      <div class="secHead"><h2 class="h2">Selected work</h2><a class="pill ghost" href="${href('/works')}">All work <span aria-hidden="true">↗</span></a></div>
+      <div class="secHead"><h2 class="h2">${t('Selected work')}</h2><a class="pill ghost" href="${href('/works')}">${t('All work')} <span aria-hidden="true">↗</span></a></div>
       ${grid(sel)}</section>`:''}
   </main>${footer()}`;
 }
@@ -581,17 +619,17 @@ function viewWorks(q){
     if(!items.length){
       body = OWNER && !category
         ? `<div class="emptyState">아직 작업이 없어요. 위의 <b>+ 새 작업</b>으로 사진을 올리고 설명을 적어 보세요.</div>`
-        : `<div class="emptyState">${category?'Nothing here yet.':'New work coming soon.'}</div>`;
+        : `<div class="emptyState">${t(category?'Nothing here yet.':'New work coming soon.')}</div>`;
     } else body = mode==='01' ? grid(items) : indexList(items);
   }
   return `${nav()}<main class="wrap">
     <section class="pageHead">
-      <h1 class="h1 sm">Work <span class="mute">(${LOAD==='ready'?items.length:'—'})</span></h1>
+      <h1 class="h1 sm">${t('Work')} <span class="mute">(${LOAD==='ready'?items.length:'—'})</span></h1>
       <div class="tools">
-        <nav class="filter" aria-label="Filter by field">${chip('All','',all.length)}${cats.map(c=>chip(c,c,all.filter(w=>inCat(w,c)).length)).join('')}</nav>
+        <nav class="filter" aria-label="Filter by field">${chip(t('All'),'',all.length)}${cats.map(c=>chip(c,c,all.filter(w=>inCat(w,c)).length)).join('')}</nav>
         <nav class="seg" aria-label="View">
-          <a class="${mode==='01'?'on':''}" href="${href('/works',{category})}">Grid</a>
-          <a class="${mode==='02'?'on':''}" href="${href('/works',{mode:'02',category})}">Index</a>
+          <a class="${mode==='01'?'on':''}" href="${href('/works',{category})}">${t('Grid')}</a>
+          <a class="${mode==='02'?'on':''}" href="${href('/works',{mode:'02',category})}">${t('Index')}</a>
         </nav>
       </div>
     </section>
@@ -602,7 +640,7 @@ function viewWorks(q){
 function viewDetail(id){
   const all=visibleWorks();
   const i=all.findIndex(w=>w.id===id);
-  if(i<0) return `${nav()}<main class="wrap">${stateNote()||'<div class="emptyState">This work is not available.</div>'}</main>${footer()}`;
+  if(i<0) return `${nav()}<main class="wrap">${stateNote()||`<div class="emptyState">${t('This work is not available.')}</div>`}</main>${footer()}`;
   const w=all[i], prev=all[i-1], next=all[i+1];
   CURRENT=w.photos.map((p,n)=>({src:pub(p.path), caption:p.caption||'', alt:p.caption||(w.title+' '+(n+1))}));
   const figs=w.photos.map((p,n)=>`<figure><img src="${pub(p.path)}" alt="${esc(p.caption||(w.title+' '+(n+1)))}"
@@ -610,28 +648,28 @@ function viewDetail(id){
   const link=safeUrl(w.link);
   return `${nav()}<main class="wrap">
     <section class="dHead">
-      <a class="back" href="${href('/works')}">← All work</a>
+      <a class="back" href="${href('/works')}">← ${t('All work')}</a>
       <h1 class="h1 sm">${esc(w.title||'Untitled')}${draftTag(w)}</h1>
       <dl class="meta">
-        ${w.client?`<div><dt>Client</dt><dd>${esc(w.client)}</dd></div>`:''}
-        ${w.categories.length?`<div><dt>Service</dt><dd>${esc(w.categories.join(', '))}</dd></div>`:''}
-        <div><dt>Date</dt><dd>${esc(ym(w.made_on))}</dd></div>
+        ${w.client?`<div><dt>${t('Client')}</dt><dd>${esc(w.client)}</dd></div>`:''}
+        ${w.categories.length?`<div><dt>${t('Service')}</dt><dd>${esc(w.categories.join(', '))}</dd></div>`:''}
+        <div><dt>${t('Date')}</dt><dd>${esc(ym(w.made_on))}</dd></div>
       </dl>
       ${link||OWNER?`<div class="dActs">
-        ${link?`<a class="pill ext" href="${esc(link)}" target="_blank" rel="noopener">Visit <span aria-hidden="true">↗</span></a>`:''}
+        ${link?`<a class="pill ext" href="${esc(link)}" target="_blank" rel="noopener">${t('Visit')} <span aria-hidden="true">↗</span></a>`:''}
         ${OWNER?`<button class="pill ghost" data-edit="${esc(w.id)}">편집</button>`:''}</div>`:''}
       ${w.description?`<div class="dDesc">${esc(w.description)}</div>`:''}
     </section>
     <section class="dMedia">${figs||(OWNER?'<div class="emptyState">사진이 아직 없어요. 편집에서 올려 주세요.</div>':'')}</section>
     <nav class="prevNext" aria-label="More work">
-      ${prev?`<a href="${href('/works/'+prev.id)}"><small>Previous</small>← ${esc(prev.title||'Untitled')}</a>`:'<span></span>'}
-      ${next?`<a href="${href('/works/'+next.id)}" style="text-align:right"><small>Next</small>${esc(next.title||'Untitled')} →</a>`:'<span></span>'}
+      ${prev?`<a href="${href('/works/'+prev.id)}"><small>${t('Previous')}</small>← ${esc(prev.title||'Untitled')}</a>`:'<span></span>'}
+      ${next?`<a href="${href('/works/'+next.id)}" style="text-align:right"><small>${t('Next')}</small>${esc(next.title||'Untitled')} →</a>`:'<span></span>'}
     </nav>
   </main>${footer()}`;
 }
 
 function viewAbout(){
-  const paras=(SITE.about||'').split(/\n{2,}/).filter(p=>p.trim());
+  const paras=(sx('about')||'').split(/\n{2,}/).filter(p=>p.trim());
   const [first,...rest]=paras;
   const br=s=>tone(s).replace(/\n/g,'<br>');
   return `${nav()}<main class="wrap about">
@@ -640,8 +678,8 @@ function viewAbout(){
       <div class="aboutText">${rest.map(p=>`<p>${br(p)}</p>`).join('')}
         ${OWNER?`<p><button class="pill ghost" data-info>소개 편집</button></p>`:''}</div>
       <dl class="facts">
-        <div><dt>Fields</dt><dd>${esc(siteCats().join(' · '))}</dd></div>
-        ${SITE.email?`<div><dt>Contact</dt><dd><a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a></dd></div>`:''}
+        <div><dt>${t('Fields')}</dt><dd>${esc(siteCats().join(' · '))}</dd></div>
+        ${SITE.email?`<div><dt>${t('Contact')}</dt><dd><a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a></dd></div>`:''}
       </dl>
     </div>
   </main>${footer()}`;
@@ -838,13 +876,13 @@ function initCube(){
   document.querySelectorAll('.stageBar [data-ax]').forEach(b=>b.onclick=()=>{
     CUBE.axisMode=b.dataset.ax;
     document.querySelectorAll('.stageBar [data-ax]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.ax===CUBE.axisMode)));
-    $('cubeHint').textContent=`Tap a square to turn its ${HINT[CUBE.axisMode]} · drag to spin · double-tap a photo to open the work`;
+    $('cubeHint').textContent=cubeHint(HINT[CUBE.axisMode]);
   });
   const ab=$('cubeAutoBtn');
-  ab.textContent=CUBE.auto?'Pause':'Play';
+  ab.textContent=t(CUBE.auto?'Pause':'Play');
   ab.onclick=()=>{
     CUBE.auto=!CUBE.auto; CUBE.orbit=CUBE.auto;
-    ab.textContent=CUBE.auto?'Pause':'Play';
+    ab.textContent=t(CUBE.auto?'Pause':'Play');
     CUBE.lastTurn=performance.now();
   };
 }
@@ -854,16 +892,16 @@ function render(){
   const N=SITE.name||'LBS';
   let html,title,home=false; CURRENT=null;
   if(path==='/'||path===''){ html=viewHome(); title=N; home=true; }
-  else if(path==='/works'){ html=viewWorks(q); title='Work — '+N; }
+  else if(path==='/works'){ html=viewWorks(q); title=t('Work')+' — '+N; }
   else if(path.startsWith('/works/')){
     const id=decodeURIComponent(path.slice(7));
     const w=visibleWorks().find(x=>x.id===id);
     html=viewDetail(id); title=w?`${w.title||'Untitled'} — ${N}`:N;
   }
-  else if(path==='/about'){ html=viewAbout(); title='About — '+N; }
+  else if(path==='/about'){ html=viewAbout(); title=t('About')+' — '+N; }
   else if(path==='/edit'){ html=viewLogin(); title='Edit — '+N; }
   else { html=viewHome(); title=N; home=true; }
-  document.title=title;
+  document.title=title; document.documentElement.lang=LANG;
   cancelAnimationFrame(CUBE.raf);
   if(CUBE._resize){ window.removeEventListener('resize',CUBE._resize); CUBE._resize=null; }
   $('site').innerHTML=html;
@@ -879,6 +917,8 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-new]')){ if(OWNER) openEditor(null); return; }
   if(e.target.closest('[data-info]')){ if(OWNER) openInfo(); return; }
   if(e.target.closest('#barX')){ ssSet('lbs:bar','off'); const b=$('bar'); if(b) b.remove(); return; }
+  const lg=e.target.closest('[data-lang]');
+  if(lg){ if(lg.dataset.lang!==LANG) setLang(lg.dataset.lang); return; }
   const cp=e.target.closest('[data-copy]');
   if(cp){ copyEmail(cp); return; }
   const img=e.target.closest('img[data-lb]');
@@ -897,10 +937,10 @@ async function copyEmail(btn){
       document.body.appendChild(t); t.select(); ok=document.execCommand('copy'); t.remove();
     }catch(_){}
   }
-  toast(ok?`Email copied — ${em}`:`Email: ${em}`);
+  toast(ok?`${t('Email copied')} — ${em}`:`${t('Email')}: ${em}`);
   if(ok&&btn.classList.contains('pill')){
     if(!btn.dataset.label) btn.dataset.label=btn.innerHTML;
-    btn.textContent='Copied ✓';
+    btn.textContent=t('Copied ✓');
     clearTimeout(btn._t); btn._t=setTimeout(()=>{ btn.innerHTML=btn.dataset.label; },1800);
   }
 }
@@ -974,15 +1014,15 @@ function openEditor(id){
   const src=id?WORKS.find(w=>w.id===id):null;
   if(id&&!src){ toast('작업을 찾지 못했어요. 새로고침해 주세요.'); return; }
   draft=src?JSON.parse(JSON.stringify(src))
-    :{id:uuid(),title:'',client:'',made_on:thisMonth()+'-01',categories:[],description:'',link:'',photos:[],cover:0,published:true,featured:false};
+    :{id:uuid(),title:'',client:'',title_en:'',client_en:'',description_en:'',made_on:thisMonth()+'-01',categories:[],description:'',link:'',photos:[],cover:0,published:true,featured:false};
   draft.isNew=!src; fresh=[]; removed=[];
   $('edTitle').textContent=src?'작업 편집':'새 작업';
   $('edDelete').style.display=src?'':'none';
-  $('f_title').value=draft.title;
-  $('f_client').value=draft.client;
+  $('f_title').value=draft.title; $('f_title_en').value=draft.title_en||'';
+  $('f_client').value=draft.client; $('f_client_en').value=draft.client_en||'';
   $('f_date').value=String(draft.made_on||thisMonth()).slice(0,7);
   $('f_link').value=draft.link;
-  $('f_desc').value=draft.description;
+  $('f_desc').value=draft.description; $('f_desc_en').value=draft.description_en||'';
   $('f_pub').checked=draft.published; $('f_feat').checked=!!draft.featured;
   paintCats(); paintPhotos();
   edEl.dataset.open='true'; document.body.style.overflow='hidden';
@@ -1136,6 +1176,7 @@ $('edSave').onclick=async()=>{
   const row={
     title:$('f_title').value.trim()||'Untitled',
     client:$('f_client').value.trim(),
+    title_en:$('f_title_en').value.trim(), client_en:$('f_client_en').value.trim(), description_en:$('f_desc_en').value.trim(),
     made_on:($('f_date').value||thisMonth())+'-01',
     categories:draft.categories,
     description:$('f_desc').value.trim(),
@@ -1164,6 +1205,7 @@ const inEd=$('infoEditor');
 function openInfo(){
   $('i_name').value=SITE.name; $('i_email').value=SITE.email;
   $('i_tagline').value=SITE.tagline; $('i_about').value=SITE.about;
+  $('i_tagline_en').value=SITE.tagline_en; $('i_about_en').value=SITE.about_en;
   $('i_cats').value=siteCats().join(', ');
   inEd.dataset.open='true'; document.body.style.overflow='hidden';
 }
@@ -1175,6 +1217,7 @@ $('inSave').onclick=async()=>{
   $('i_cats').value.split(',').map(s=>s.trim()).filter(Boolean).forEach(c=>{ if(!seen.has(catKey(c))){ seen.add(catKey(c)); cats.push(c); } });
   const row={ name:$('i_name').value.trim()||'LBS', email:$('i_email').value.trim(),
     tagline:$('i_tagline').value.trim(), about:$('i_about').value.trim(),
+    tagline_en:$('i_tagline_en').value.trim(), about_en:$('i_about_en').value.trim(),
     categories:cats.length?cats:DEFAULT_CATS, updated_at:new Date().toISOString() };
   $('inSave').disabled=true;
   const r=await sb.from('lbs_site').update(row).eq('id',1).select('id');
