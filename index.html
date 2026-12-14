@@ -55,6 +55,15 @@ button{font:inherit;color:inherit}
 .h1.md{font-size:clamp(32px,4.6vw,68px);max-width:16em}
 .h1.sm{font-size:clamp(34px,4.4vw,64px)}
 .h2{font:500 clamp(26px,3vw,40px)/1.1 var(--display);letter-spacing:-.03em;margin:0}
+/* 한국어: 단어 중간에서 줄이 끊기지 않게 하고, 영어 글꼴에 맞춘 자간 · 줄간격 · 크기를 한글에 맞게 풂 */
+body{word-break:keep-all;overflow-wrap:anywhere}
+html[lang="ko"] .h1{font-size:clamp(32px,5vw,74px);line-height:1.2;letter-spacing:-.02em;max-width:15em}
+html[lang="ko"] .hero .h1 .mute{display:block} /* 회색 문장과 검은 문장을 줄로 나눔 */
+html[lang="ko"] .h1.md{font-size:clamp(28px,3.9vw,56px)}
+html[lang="ko"] .h1.sm{font-size:clamp(28px,3.7vw,54px)}
+html[lang="ko"] .h2{line-height:1.25;letter-spacing:-.015em}
+html[lang="ko"] :is(.facts dt,.meta dt,.ixHead,.prevNext small){font-size:12px;letter-spacing:.02em}
+html[lang="ko"] :is(.dDesc,.aboutText){line-height:1.75}
 
 /* ---------- 알약 버튼 ---------- */
 .pill{display:inline-flex;align-items:center;gap:6px;padding:10px 17px;border-radius:999px;
@@ -437,17 +446,17 @@ let CURRENT=null;            // 상세 페이지 사진 (라이트박스용)
 /* ---------- 언어: 기본 칸은 한국어, _en 칸은 영어. 영어 칸이 비면 한국어를 그대로 보여 줌 ---------- */
 const lsGet = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
 let LANG = ['ko','en'].includes(lsGet('lbs:lang')) ? lsGet('lbs:lang') : ((navigator.language||'').toLowerCase().startsWith('ko')?'ko':'en');
-const KO={ 'Work':'작업','About':'소개','Let’s talk':'연락하기','Open for new projects — say hello':'새 프로젝트 받아요 — 연락 주세요',
+const KO={ 'Work':'작업','About':'소개','Let’s talk':'연락하기','Open for new projects — say hello':'새 프로젝트 문의 받습니다',
   'Fields':'분야','Works':'작업 수','Rows':'가로줄','Columns':'세로줄','Layers':'층','Pause':'멈춤','Play':'재생',
-  'Selected work':'대표 작업','All work':'전체 작업','All':'전체','Grid':'그리드','Index':'목록',
-  'Date':'날짜','Project':'프로젝트','Client':'클라이언트','Service':'분야','Visit':'방문하기','Previous':'이전','Next':'다음','Contact':'연락처',
+  'Selected work':'대표 작업','All work':'전체 보기','All':'전체','Grid':'그리드','Index':'목록',
+  'Date':'날짜','Project':'프로젝트','Client':'클라이언트','Service':'분야','Visit':'사이트 보기','Previous':'이전','Next':'다음','Contact':'연락처',
   'Loading…':'불러오는 중…',"Couldn't load the works. Please refresh the page.":'작업을 불러오지 못했어요. 새로고침해 주세요.',
-  'Nothing here yet.':'아직 없어요.','New work coming soon.':'새 작업을 준비 중이에요.','This work is not available.':'이 작업은 볼 수 없어요.',
+  'Nothing here yet.':'이 분야에는 아직 작업이 없어요.','New work coming soon.':'새 작업을 준비 중이에요.','This work is not available.':'이 작업은 볼 수 없어요.',
   'Copied ✓':'복사됨 ✓','Email copied':'이메일을 복사했어요','Email':'이메일',
   row:'가로줄',column:'세로줄',layer:'층' };
 const t = s => (LANG==='ko' && KO[s]) || s;
 const cubeHint = unit => LANG==='ko'
-  ? `칸을 누르면 그 ${t(unit)}이 돌아요 · 끌면 회전 · 사진을 두 번 누르면 작업이 열려요`
+  ? `칸을 누르면 ${t(unit)}이 돌아가요 · 끌어서 회전 · 사진을 두 번 누르면 작업 보기`
   : `Tap a square to turn its ${unit} · drag to spin · double-tap a photo to open the work`;
 const sx = k => LANG==='en' ? (SITE[k+'_en']||SITE[k]) : SITE[k];
 // shortcut: 사진 캡션은 한 언어만 저장, 캡션을 많이 쓰게 되면 caption_en 추가
@@ -648,7 +657,7 @@ function viewDetail(id){
   const link=safeUrl(w.link);
   return `${nav()}<main class="wrap">
     <section class="dHead">
-      <a class="back" href="${href('/works')}">← ${t('All work')}</a>
+      <a class="back" href="${href('/works')}">← ${LANG==='ko'?'작업 목록':'All work'}</a>
       <h1 class="h1 sm">${esc(w.title||'Untitled')}${draftTag(w)}</h1>
       <dl class="meta">
         ${w.client?`<div><dt>${t('Client')}</dt><dd>${esc(w.client)}</dd></div>`:''}
