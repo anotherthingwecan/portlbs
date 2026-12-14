@@ -811,23 +811,27 @@ function initCube(){
     CUBE.drag={x:e.clientX,y:e.clientY}; paint();
   });
   const endDrag=()=>{ CUBE.drag=null; };
-  scene.addEventListener('pointerup',endDrag);
   scene.addEventListener('pointercancel',endDrag);
 
-  /* 칸 누르기 → 그 줄 회전 / 두 번 누르기 → 작업 열기 */
-  let tapTimer=null;
-  cube.addEventListener('click',e=>{
+  /* 칸 누르기 → 그 줄 회전 / 두 번 누르기 → 작업 열기.
+     포인터 캡처 때문에 click이 큐브 칸까지 안 오고 터치는 e.detail도 안 믿을 만해서, 누른 자리의 칸을 직접 찾고 두 번 누름도 직접 잼 */
+  let tapTimer=null, lastTap=0, lastGo='';
+  scene.addEventListener('pointerup',e=>{
+    endDrag();
     if(moved) return;
-    const st=e.target.closest('.sticker'); if(!st) return;
+    const hit=document.elementFromPoint(e.clientX,e.clientY);
+    const st=hit&&hit.closest('.sticker'); if(!st||!cube.contains(st)) return;
     const cu=st.closest('.cubie'); if(!cu) return;
-    const c=CUBE.cubies[+cu.dataset.i];
-    if(e.detail>=2){
-      clearTimeout(tapTimer);
-      if(st.dataset.go) location.hash=href('/works/'+st.dataset.go);
+    const c=CUBE.cubies[+cu.dataset.i], now=performance.now();
+    clearTimeout(tapTimer);
+    if(now-lastTap<400){
+      lastTap=0;
+      const go=lastGo||st.dataset.go; // 큐브가 돌고 있어서 두 번째 누름이 옆 칸에 닿아도 처음 누른 작업을 엶
+      if(go) location.hash=href('/works/'+go);
       return;
     }
-    clearTimeout(tapTimer);
-    tapTimer=setTimeout(()=>{ const A=CUBE.axisMode; turn(A,c[A],e.shiftKey?-1:1); },170);
+    lastTap=now; lastGo=st.dataset.go||'';
+    tapTimer=setTimeout(()=>{ const A=CUBE.axisMode; turn(A,c[A],e.shiftKey?-1:1); },400);
   });
 
   const HINT={y:'row',x:'column',z:'layer'};
